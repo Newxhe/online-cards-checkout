@@ -31,7 +31,7 @@ MHA_USUARIO = os.environ.get("MHA_USUARIO", "").strip() or ""          # <- ou p
 MHA_SENHA = os.environ.get("MHA_SENHA", "").strip() or ""              # <- ou preencha aqui
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "").strip() or ""
 
-ANTECEDENCIA_DIAS = int(os.environ.get("ANTECEDENCIA_DIAS", "") or 10)   # OCs incluídas nos últimos N dias
+ANTECEDENCIA_DIAS = int(os.environ.get("ANTECEDENCIA_DIAS", "") or 30)   # OCs incluídas nos últimos N dias
 JANELA_DIAS = 45             # trava de segurança do histórico
 TIMEOUT_RELATORIO = 20 * 60 * 1000
 AGENTE = "000019"
