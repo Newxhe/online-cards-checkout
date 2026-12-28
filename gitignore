@@ -1,0 +1,5 @@
+diagnostico/
+__pycache__/
+*.xlsx
+*.parquet
+.env
