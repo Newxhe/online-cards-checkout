@@ -1,0 +1,46 @@
+name: Carrinhos checkout (MHA -> Supabase torre-separacao)
+
+on:
+  schedule:
+    - cron: "5,20,35,50 9-23,0-2 * * *"   # de 15 em 15 min das 06:05 às 23:50 (Brasília = UTC-3)
+    - cron: "20 3-8 * * *"                # de hora em hora na madrugada
+  workflow_dispatch:                       # botão "Run workflow" (e o acionamento pelo Apps Script)
+
+concurrency:
+  group: carrinhos-checkout
+  cancel-in-progress: false                # se uma rodada atrasar, a próxima espera em vez de rodar junto
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONUNBUFFERED: "1"
+      MHA_USUARIO: ${{ secrets.MHA_USUARIO }}
+      MHA_SENHA: ${{ secrets.MHA_SENHA }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}            # opcional; vazio = projeto torre-separacao
+      ANTECEDENCIA_DIAS: ${{ vars.ANTECEDENCIA_DIAS }}  # opcional; vazio = 10 dias
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Extrair separação e carregar o app
+        run: python extracao_carrinhos_checkout.py
+
+      - name: Guardar prints de diagnóstico (se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-mha
+          path: diagnostico/
+          retention-days: 7
